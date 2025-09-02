@@ -1,40 +1,74 @@
-import logo from './logo.svg';
 import './App.css';
-import { useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
+import Header from './components/Header';
+import ResourceFilter from './components/ResourceFilter';
+import ResourceList from './components/ResourceList';
+import Footer from './components/Footer';
+import Banner from './components/Banner';
+import Stats from './components/Stats';
+import ErrorBoundary from './components/ErrorBoundary';
 
 function App() {
   const [resources, setResources] = useState([]);
   const [filter, setFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  useEffect(() =>{
+  useEffect(() => {
+    setLoading(true);
+    setError(null);
+    
     const url = 'http://localhost:4000/api/resources' + (filter ? `?type=${filter}` : '');
+    
     fetch(url)
-        .then(response => response.json())
-        .then(data => setResources(data))
-        .catch(error => console.error('Error fetching resources:', error));
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        setResources(data);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error('Error fetching resources:', error);
+        setError('Failed to load resources. Please try again later.');
+        setLoading(false);
+      });
   }, [filter]);
 
   return (
-<div style={{ padding: 20, fontFamily: 'Arial, sans-serif' }}>
-      <h1>Uganda Tech Resources</h1>
-      <div style={{ marginBottom: 10 }}>
-        <label>Filter: </label>
-        <select onChange={e => setFilter(e.target.value)} value={filter}>
-          <option value="">All</option>
-          <option value="job">Jobs</option>
-          <option value="tutorial">Tutorials</option>
-          <option value="meetup">Meetups</option>
-        </select>
+    <ErrorBoundary>
+      <div style={{minHeight: '100vh'}} className="bg-gray-100 flex flex-col">
+        <Header />
+        
+        <main style={{maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem', flexGrow: 1}}>
+          <Banner />
+          
+          {error ? (
+            <div style={{
+              backgroundColor: '#FEE2E2', 
+              borderLeftWidth: '4px',
+              borderColor: '#EF4444',
+              color: '#B91C1C',
+              padding: '1rem',
+              marginBottom: '1.5rem'
+            }} role="alert">
+              <p>{error}</p>
+            </div>
+          ) : (
+            <>
+              {!loading && <Stats resources={resources} />}
+              <ResourceFilter filter={filter} setFilter={setFilter} />
+              <ResourceList resources={resources} loading={loading} />
+            </>
+          )}
+        </main>
+        
+        <Footer />
       </div>
-
-      <ul>
-        {resources.map(r => (
-          <li key={r.id} style={{ marginBottom: 8 }}>
-            <strong>[{r.type}]</strong> <a href={r.url} target="_blank" rel="noreferrer">{r.title}</a>
-          </li>
-        ))}
-      </ul>
-    </div>
+    </ErrorBoundary>
   );
 }
 

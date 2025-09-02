@@ -1,13 +1,74 @@
-body {
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CSS Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+* {
   margin: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+input, button, textarea, select {
+  font: inherit;
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
 }
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+/* Uganda Tech Colors */
+:root {
+  --uganda-green: #006600;
+  --uganda-yellow: #ffcc00;
+  --uganda-black: #000000;
+}
+
+/* Custom utility classes */
+.text-uganda-green {
+  color: var(--uganda-green);
+}
+.bg-uganda-green {
+  background-color: var(--uganda-green);
+}
+.text-uganda-yellow {
+  color: var(--uganda-yellow);
+}
+.bg-uganda-yellow {
+  background-color: var(--uganda-yellow);
+}
+.border-uganda-green {
+  border-color: var(--uganda-green);
+}
+.border-uganda-yellow {
+  border-color: var(--uganda-yellow);
+}
+.focus-ring-uganda-green:focus {
+  outline: 2px solid var(--uganda-green);
+  outline-offset: 2px;
 }

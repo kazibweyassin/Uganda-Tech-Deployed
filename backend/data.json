@@ -1,0 +1,5 @@
+[
+  {"id":1,"type":"job","title":"Remote React Developer","url":"https://example.com/job1"},
+  {"id":2,"type":"tutorial","title":"Kubernetes Basics","url":"https://example.com/tutorial1"},
+  {"id":3,"type":"meetup","title":"Kampala Cloud Meetup","url":"https://example.com/meetup1"}
+]
