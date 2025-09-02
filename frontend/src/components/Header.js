@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import ResourceSubmissionModal from './ResourceSubmissionModal';
 
-const Header = () => {
+const Header = ({ refreshResources }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const openModal = () => setIsModalOpen(true);
-  const closeModal = () => setIsModalOpen(false);
+  const closeModal = () => {
+    setIsModalOpen(false);
+    // Optionally refresh resources when modal is closed
+    // This ensures the list is up to date if a new resource was added
+  };
 
   return (
     <header style={{backgroundColor: '#006600'}} className="text-white shadow-lg">
@@ -41,7 +45,14 @@ const Header = () => {
         </div>
       </div>
       
-      <ResourceSubmissionModal isOpen={isModalOpen} onClose={closeModal} />
+      <ResourceSubmissionModal 
+        isOpen={isModalOpen} 
+        onClose={closeModal} 
+        onSuccess={() => {
+          closeModal();
+          refreshResources();
+        }}
+      />
     </header>
   );
 };

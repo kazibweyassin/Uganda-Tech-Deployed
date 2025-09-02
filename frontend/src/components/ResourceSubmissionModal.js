@@ -1,16 +1,22 @@
 import React, { useState, useEffect } from 'react';
+import { createResource } from '../services/api';
 
-const ResourceSubmissionModal = ({ isOpen, onClose }) => {
+const ResourceSubmissionModal = ({ isOpen, onClose, onSuccess = () => {} }) => {
   const [formData, setFormData] = useState({
     title: '',
     url: '',
     type: 'job'
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
   // When the modal opens, prevent body scrolling
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      // Reset form state when opening modal
+      setFormData({ title: '', url: '', type: 'job' });
+      setSubmitError(null);
     } else {
       document.body.style.overflow = 'unset';
     }
@@ -27,13 +33,29 @@ const ResourceSubmissionModal = ({ isOpen, onClose }) => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Here you would typically send the data to your backend
-    console.log('Submitting resource:', formData);
+    setIsSubmitting(true);
+    setSubmitError(null);
     
-    // For now, just close the modal
-    onClose();
+    try {
+      // Generate a new ID for the resource (this would typically be done by the server)
+      const newResource = {
+        ...formData,
+        id: Date.now() // Temporary ID generation - backend would replace this
+      };
+      
+      // Call the API service to create the resource
+      const createdResource = await createResource(newResource);
+      
+      console.log('Resource submitted successfully:', createdResource);
+      onSuccess(createdResource); // Call onSuccess callback with the created resource
+    } catch (error) {
+      console.error('Error submitting resource:', error);
+      setSubmitError('Failed to submit resource. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -116,10 +138,25 @@ const ResourceSubmissionModal = ({ isOpen, onClose }) => {
                 </select>
               </div>
 
+              {submitError && (
+                <div style={{
+                  backgroundColor: '#FEE2E2', 
+                  borderLeftWidth: '4px',
+                  borderColor: '#EF4444',
+                  color: '#B91C1C',
+                  padding: '0.75rem',
+                  marginBottom: '1rem',
+                  fontSize: '0.875rem'
+                }}>
+                  {submitError}
+                </div>
+              )}
+              
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={onClose}
+                  disabled={isSubmitting}
                   className="px-4 py-2 mr-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-100 transition-colors"
                 >
                   Cancel
@@ -127,9 +164,20 @@ const ResourceSubmissionModal = ({ isOpen, onClose }) => {
                 <button
                   type="submit"
                   style={{backgroundColor: '#006600'}}
-                  className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                  className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors flex items-center justify-center"
+                  disabled={isSubmitting}
                 >
-                  Submit Resource
+                  {isSubmitting ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Submitting...
+                    </>
+                  ) : (
+                    'Submit Resource'
+                  )}
                 </button>
               </div>
             </form>
